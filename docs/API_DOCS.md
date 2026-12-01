@@ -9,4 +9,3 @@ cat << 'EOF' > docs/API_DOCS.md
 - `POST /api/orders`: Tao don hang moi va tinh tong tien theo size, topping va so luong.
 - `GET /api/orders`: Lay danh sach don hang cho trang quan ly.
 - `PATCH /api/orders/<id>/status`: Cap nhat trang thai don hang (`pending`, `preparing`, `completed`, `cancelled`).
-EOF
