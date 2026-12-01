@@ -1,0 +1,71 @@
+const product_id = Number(document.getElementById("productSelect").value);
+      const size = document.getElementById("sizeSelect").value;
+      const sugar_level = document.getElementById("sugarSelect").value;
+      const ice_level = document.getElementById("iceSelect").value;
+      const quantity = Number(document.getElementById("quantityInput").value || 1);
+      const topping_ids = getSelectedToppingIds();
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name,
+          phone,
+          items: [{ product_id, size, sugar_level, ice_level, quantity, topping_ids }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Tao don that bai");
+        return;
+      }
+      alert(`Da tao don #${data.id} - Tong tien: ${formatVND(data.total_amount)}d`);
+      loadOrdersAndRevenue();
+    }
+
+    async function changeStatus(orderId, status) {
+      await fetch(`/api/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      loadOrdersAndRevenue();
+    }
+
+    async function loadOrdersAndRevenue() {
+      const [ordersRes, revRes] = await Promise.all([fetch("/api/orders"), fetch("/api/revenue")]);
+      const orders = await ordersRes.json();
+      const rev = await revRes.json();
+
+      document.getElementById("totalRevenue").textContent = formatVND(rev.total_revenue);
+      document.getElementById("completedCount").textContent = rev.completed_orders_count;
+
+      const listEl = document.getElementById("ordersList");
+      if (!orders.length) {
+        listEl.innerHTML = "<p>Chua co don hang nao.</p>";
+        return;
+      }
+
+      listEl.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <strong>Don #${o.id}</strong> - ${o.customer_name} (${o.phone})<br/>
+          Tong tien: <strong>${formatVND(o.total_amount)}d</strong> | Trang thai: <strong>${o.status}</strong><br/>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'preparing')">Preparing</button>
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'completed')">Completed</button>
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'cancelled')">Cancelled</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    (async function init() {
+      await loadToppings();
+      await loadProducts();
+      await loadOrdersAndRevenue();
+    })();
+  </script>
+</body>
+</html>
+EOF
