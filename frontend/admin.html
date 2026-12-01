@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3TMAL Tea - Quản Lý Đơn Hàng & Sản Phẩm</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🧋 3TMAL ADMIN</div>
+    <nav>
+      <a href="index.html">Trang đặt món</a>
+      <a href="#orders-panel">Đơn hàng</a>
+      <a href="#products-panel">Quản lý món</a>
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns: 1fr;">
+    <section id="orders-panel" class="cart-box">
+      <h3>📋 Danh Sách Đơn Hàng</h3>
+      <div id="admin-orders"></div>
+    </section>
+
+    <section id="products-panel" class="cart-box">
+      <h3>➕ Thêm / Sửa Món Đồ Uống</h3>
+      <form id="product-form" class="order-form">
+        <input type="hidden" id="edit-index" />
+        <input type="text" id="prod-name" placeholder="Tên món (VD: Trà Sữa Matcha)" required />
+        <select id="prod-category">
+          <option value="Tra Sua">Trà Sữa</option>
+          <option value="Tra Trai Cay">Trà Trái Cây</option>
+        </select>
+        <input type="number" id="prod-price" placeholder="Giá gốc VNĐ (VD: 32000)" min="1000" step="500" required />
+        <button type="submit" class="btn-primary">Lưu Món</button>
+      </form>
+      <div id="admin-products"></div>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
