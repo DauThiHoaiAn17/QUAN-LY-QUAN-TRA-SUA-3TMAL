@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3TMAL Tea - Đặt Trà Sữa Trực Tuyến</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🧋 3TMAL TEA</div>
+    <nav>
+      <a href="#menu">Thực đơn</a>
+      <a href="#cart-section">Giỏ hàng (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="menu" class="menu-section">
+      <div class="menu-header">
+        <h2>Thực Đơn Đồ Uống</h2>
+        <select id="category-filter">
+          <option value="all">Tất cả danh mục</option>
+          <option value="Tra Sua">Trà Sữa</option>
+          <option value="Tra Trai Cay">Trà Trái Cây</option>
+        </select>
+      </div>
+      <div id="product-list" class="product-grid"></div>
+    </section>
+
+    <aside id="cart-section" class="cart-box">
+      <h3>🛒 Giỏ Hàng Của Bạn</h3>
+      <div id="cart-items">Chưa có món nào trong giỏ.</div>
+      <div class="cart-total">Tổng cộng: <strong id="total-price">0đ</strong></div>
+
+      <form id="order-form" class="order-form">
+        <input type="text" id="customer-name" placeholder="Họ và tên khách hàng" required />
+        <input type="tel" id="customer-phone" placeholder="Số điện thoại nhận hàng" required />
+        <button type="submit" class="btn-primary">Đặt Hàng Ngay</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Popup tùy chỉnh Size / Đường / Đá / Topping -->
+  <div id="custom-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modal-product-name">Tên món</h3>
+      <p>Giá gốc: <span id="modal-base-price">0đ</span></p>
+
+      <label>Chọn Size:</label>
+      <select id="opt-size">
+        <option value="M">Size M (+0đ)</option>
+        <option value="L">Size L (+5,000đ)</option>
+      </select>
+
+      <label>Mức Đường:</label>
+      <select id="opt-sugar">
+        <option value="100%">100% Đường</option>
+        <option value="70%">70% Đường</option>
+        <option value="50%">50% Đường</option>
+        <option value="0%">0% Đường</option>
+      </select>
+
+      <label>Mức Đá:</label>
+      <select id="opt-ice">
+        <option value="100%">100% Đá</option>
+        <option value="50%">50% Đá</option>
+        <option value="0%">Không Đá</option>
+      </select>
+
+      <label>Chọn Topping:</label>
+      <div id="topping-options" class="topping-list"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-modal" class="btn-secondary">Hủy</button>
+        <button type="button" id="btn-add-cart" class="btn-primary">Thêm vào giỏ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
