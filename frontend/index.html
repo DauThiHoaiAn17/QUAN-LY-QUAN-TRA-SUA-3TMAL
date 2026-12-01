@@ -1,83 +1,70 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3TMAL Tea - Đặt Trà Sữa Trực Tuyến</title>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-  <header class="navbar">
-    <div class="logo">🧋 3TMAL TEA</div>
-    <nav>
-      <a href="#menu">Thực đơn</a>
-      <a href="#cart-section">Giỏ hàng (<span id="cart-count">0</span>)</a>
-    </nav>
-  </header>
+const product_id = Number(document.getElementById("productSelect").value);
+      const size = document.getElementById("sizeSelect").value;
+      const sugar_level = document.getElementById("sugarSelect").value;
+      const ice_level = document.getElementById("iceSelect").value;
+      const quantity = Number(document.getElementById("quantityInput").value || 1);
+      const topping_ids = getSelectedToppingIds();
 
-  <main class="container">
-    <section id="menu" class="menu-section">
-      <div class="menu-header">
-        <h2>Thực Đơn Đồ Uống</h2>
-        <select id="category-filter">
-          <option value="all">Tất cả danh mục</option>
-          <option value="Tra Sua">Trà Sữa</option>
-          <option value="Tra Trai Cay">Trà Trái Cây</option>
-        </select>
-      </div>
-      <div id="product-list" class="product-grid"></div>
-    </section>
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name,
+          phone,
+          items: [{ product_id, size, sugar_level, ice_level, quantity, topping_ids }]
+        })
+      });
 
-    <aside id="cart-section" class="cart-box">
-      <h3>🛒 Giỏ Hàng Của Bạn</h3>
-      <div id="cart-items">Chưa có món nào trong giỏ.</div>
-      <div class="cart-total">Tổng cộng: <strong id="total-price">0đ</strong></div>
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Tao don that bai");
+        return;
+      }
+      alert(`Da tao don #${data.id} - Tong tien: ${formatVND(data.total_amount)}d`);
+      loadOrdersAndRevenue();
+    }
 
-      <form id="order-form" class="order-form">
-        <input type="text" id="customer-name" placeholder="Họ và tên khách hàng" required />
-        <input type="tel" id="customer-phone" placeholder="Số điện thoại nhận hàng" required />
-        <button type="submit" class="btn-primary">Đặt Hàng Ngay</button>
-      </form>
-    </aside>
-  </main>
+    async function changeStatus(orderId, status) {
+      await fetch(`/api/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      loadOrdersAndRevenue();
+    }
 
-  <!-- Popup tùy chỉnh Size / Đường / Đá / Topping -->
-  <div id="custom-modal" class="modal hidden">
-    <div class="modal-content">
-      <h3 id="modal-product-name">Tên món</h3>
-      <p>Giá gốc: <span id="modal-base-price">0đ</span></p>
+    async function loadOrdersAndRevenue() {
+      const [ordersRes, revRes] = await Promise.all([fetch("/api/orders"), fetch("/api/revenue")]);
+      const orders = await ordersRes.json();
+      const rev = await revRes.json();
 
-      <label>Chọn Size:</label>
-      <select id="opt-size">
-        <option value="M">Size M (+0đ)</option>
-        <option value="L">Size L (+5,000đ)</option>
-      </select>
+      document.getElementById("totalRevenue").textContent = formatVND(rev.total_revenue);
+      document.getElementById("completedCount").textContent = rev.completed_orders_count;
 
-      <label>Mức Đường:</label>
-      <select id="opt-sugar">
-        <option value="100%">100% Đường</option>
-        <option value="70%">70% Đường</option>
-        <option value="50%">50% Đường</option>
-        <option value="0%">0% Đường</option>
-      </select>
+      const listEl = document.getElementById("ordersList");
+      if (!orders.length) {
+        listEl.innerHTML = "<p>Chua co don hang nao.</p>";
+        return;
+      }
 
-      <label>Mức Đá:</label>
-      <select id="opt-ice">
-        <option value="100%">100% Đá</option>
-        <option value="50%">50% Đá</option>
-        <option value="0%">Không Đá</option>
-      </select>
+      listEl.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <strong>Don #${o.id}</strong> - ${o.customer_name} (${o.phone})<br/>
+          Tong tien: <strong>${formatVND(o.total_amount)}d</strong> | Trang thai: <strong>${o.status}</strong><br/>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'preparing')">Preparing</button>
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'completed')">Completed</button>
+            <button style="margin-top:0; padding:5px;" onclick="changeStatus(${o.id}, 'cancelled')">Cancelled</button>
+          </div>
+        </div>
+      `).join("");
+    }
 
-      <label>Chọn Topping:</label>
-      <div id="topping-options" class="topping-list"></div>
-
-      <div class="modal-actions">
-        <button type="button" id="btn-cancel-modal" class="btn-secondary">Hủy</button>
-        <button type="button" id="btn-add-cart" class="btn-primary">Thêm vào giỏ</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/app.js"></script>
+    (async function init() {
+      await loadToppings();
+      await loadProducts();
+      await loadOrdersAndRevenue();
+    })();
+  </script>
 </body>
 </html>
